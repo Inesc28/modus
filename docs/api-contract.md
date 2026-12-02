@@ -168,7 +168,26 @@ Card, Modal({ open, onClose, title, footer }), EmptyState, Spinner
 
 `Modal` se comporta como bottom sheet en móvil y centrado en escritorio.
 
-## Fase 0
+### Selector de asignaturas
 
-Los routers responden `501 { "detail": "Endpoint pendiente" }` hasta que cada
-rama implemente el suyo. El contrato de este documento no cambia.
+`src/components/subjects/SubjectSelect.jsx` carga las asignaturas, permite alta
+rápida y avisa al formulario cuando se crea una:
+
+```jsx
+<SubjectSelect
+  id="subjectId"
+  name="subjectId"
+  label="Asignatura"
+  value={subjectId}          // string, '' cuando no hay selección
+  onChange={(id) => ...}     // recibe el id como string
+  error={errors.subjectId}
+  hint="..."
+  allowCreate
+  onCreated={(subject) => ...}
+/>
+```
+
+## Pruebas
+
+`Backend/tests/` valida este contrato con `pytest` y SQLite en memoria.
+
