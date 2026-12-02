@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timezone
 from enum import Enum
 from typing import Optional
 
@@ -16,6 +16,12 @@ class SubjectType(str, Enum):
     theoretical = "theoretical"
     practical = "practical"
     numerical = "numerical"
+
+
+class BlockType(str, Enum):
+    lesson = "class"
+    work = "work"
+    other = "other"
 
 
 def current_time() -> datetime:
@@ -50,5 +56,19 @@ class Task(SQLModel, table=True):
     due_date: date
     difficulty: Difficulty
     subject_id: int = Field(foreign_key="subjects.id", index=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    created_at: datetime = Field(default_factory=current_time)
+
+
+class ScheduleBlock(SQLModel, table=True):
+    __tablename__ = "schedule_blocks"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    day: int = Field(index=True)
+    start_time: time
+    end_time: time
+    type: BlockType
+    title: str = Field(max_length=120)
+    location: Optional[str] = Field(default=None, max_length=120)
     user_id: int = Field(foreign_key="users.id", index=True)
     created_at: datetime = Field(default_factory=current_time)

@@ -87,3 +87,23 @@ def list_prioritized_tasks(
 
     rows = session.exec(statement).all()
     return [to_task_out(task, subject) for task, subject in rows]
+
+
+@router.get("/{task_id}", response_model=TaskOut)
+def get_task(
+    task_id: int,
+    current_user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> TaskOut:
+    statement = (
+        select(Task, Subject)
+        .join(Subject, Task.subject_id == Subject.id)
+        .where(Task.id == task_id, Task.user_id == current_user.id)
+    )
+    row = session.exec(statement).first()
+
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "La tarea no existe.")
+
+    task, subject = row
+    return to_task_out(task, subject)

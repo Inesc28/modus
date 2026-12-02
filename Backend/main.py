@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from database import create_db_and_tables
-from routers import auth, subjects, tasks
+from routers import auth, schedule, subjects, tasks
 
 
 @asynccontextmanager
@@ -45,6 +45,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 app.include_router(auth.router)
 app.include_router(subjects.router)
 app.include_router(tasks.router)
+app.include_router(schedule.router)
 
 
 @app.get("/api/health")

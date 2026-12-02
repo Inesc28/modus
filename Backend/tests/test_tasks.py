@@ -222,3 +222,28 @@ def test_requiere_autenticacion(client, fecha):
     )
     assert response.status_code == 401
     assert response.json()["detail"] == "Sesión no válida o expirada."
+
+def test_detalle_de_tarea(client, auth_headers, subject_id, fecha):
+    creada = _crear(client, auth_headers, subject_id, fecha(3)).json()
+
+    response = client.get(f"/api/tasks/{creada['id']}", headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()["title"] == "Taller 3"
+    assert response.json()["subject"]["id"] == subject_id
+
+
+def test_detalle_de_tarea_ajena_da_404(client, register_user, fecha):
+    ana = register_user(email="ana@uni.edu")
+    luis = register_user(email="luis@uni.edu")
+    subject = client.post(
+        "/api/subjects",
+        json={"name": "Cálculo I", "type": "numerical"},
+        headers=ana["headers"],
+    ).json()
+    tarea = _crear(client, ana["headers"], subject["id"], fecha(3)).json()
+
+    response = client.get(f"/api/tasks/{tarea['id']}", headers=luis["headers"])
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "La tarea no existe."

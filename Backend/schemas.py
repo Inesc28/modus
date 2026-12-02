@@ -1,9 +1,9 @@
 import re
-from datetime import date, datetime
+from datetime import date, datetime, time
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_serializer, field_validator, model_validator
 
-from models import Difficulty, SubjectType
+from models import BlockType, Difficulty, SubjectType
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -98,3 +98,64 @@ class TaskOut(BaseModel):
     days_left: int
     is_overdue: bool
     subject: SubjectSummary
+
+
+class ScheduleBlockBase(BaseModel):
+    day: int = Field(ge=0, le=6)
+    start_time: time
+    end_time: time
+    type: BlockType
+    title: str
+    location: str | None = None
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value: str) -> str:
+        normalized = " ".join(value.split())
+        if not normalized:
+            raise ValueError("El nombre del bloque es obligatorio.")
+        if len(normalized) > 120:
+            raise ValueError("El nombre no puede superar los 120 caracteres.")
+        return normalized
+
+    @field_validator("location")
+    @classmethod
+    def validate_location(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = " ".join(value.split())
+        if len(normalized) > 120:
+            raise ValueError("El lugar no puede superar los 120 caracteres.")
+        return normalized or None
+
+    @model_validator(mode="after")
+    def validate_range(self):
+        if self.end_time <= self.start_time:
+            raise ValueError("La hora de fin debe ser posterior a la hora de inicio.")
+        return self
+
+
+class ScheduleBlockCreate(ScheduleBlockBase):
+    pass
+
+
+class ScheduleBlockUpdate(ScheduleBlockBase):
+    pass
+
+
+class ScheduleBlockOut(ScheduleBlockBase):
+    id: int
+
+    @field_serializer("start_time", "end_time")
+    def serialize_time(self, value: time) -> str:
+        return value.strftime("%H:%M")
+
+
+class ScheduleSummary(BaseModel):
+    free_hours: float
+    busy_hours: float
+    class_hours: float
+    work_hours: float
+    other_hours: float
+    window_start: str
+    window_end: str

@@ -103,6 +103,64 @@ Mismo cuerpo. `200` con la misma forma que registro.
 `200`: lista de tareas del usuario ordenada por la regla de prioridad.
 `subject_id` es opcional (filtro por materia).
 
+### `GET /api/tasks/{task_id}`
+
+`200`: misma forma que `TaskOut`, para la vista de detalle y método sugerido.
+`404`: `{ "detail": "La tarea no existe." }` si no pertenece al usuario.
+
+## Horario
+
+Modelo de bloques semanales. `day` va de `0` (lunes) a `6` (domingo).
+`type`: `class` | `work` | `other`. Las horas se envían como `HH:MM`.
+
+### `GET /api/schedule`
+
+`200`: bloques del usuario ordenados por día y hora.
+
+```json
+[
+  {
+    "id": 1,
+    "day": 1,
+    "start_time": "08:00",
+    "end_time": "10:00",
+    "type": "class",
+    "title": "Cálculo I",
+    "location": "Aula B-204"
+  }
+]
+```
+
+### `POST /api/schedule` y `PUT /api/schedule/{id}`
+
+Cuerpo igual al bloque sin `id`. `201` al crear, `200` al actualizar.
+
+- `409`: `{ "detail": "Ese bloque se solapa con otro de tu horario." }`
+- `422`: hora de fin anterior o igual a la de inicio, o título vacío.
+- `404` al actualizar un bloque ajeno.
+
+### `DELETE /api/schedule/{id}`
+
+`204` sin cuerpo. `404` si el bloque no existe o es de otro usuario.
+
+### `GET /api/schedule/summary`
+
+```json
+{
+  "free_hours": 99.0,
+  "busy_hours": 6.0,
+  "class_hours": 2.0,
+  "work_hours": 4.0,
+  "other_hours": 0.0,
+  "window_start": "07:00",
+  "window_end": "22:00"
+}
+```
+
+Horas libres = 105 h de la ventana `07:00–22:00` × 7 días, menos los bloques
+que caen dentro de esa ventana. Los bloques fuera de la ventana no descuentan.
+
+
 ## Regla de prioridad
 
 1. `due_date` ascendente (la fecha límite más cercana primero).
@@ -116,7 +174,8 @@ Ejemplo: A (03/12, high), B (03/12, low), C (05/12, medium) → **A, B, C**.
 ```js
 export const authApi = { register, login, me }
 export const subjectsApi = { list, create }
-export const tasksApi = { create, prioritized }
+export const tasksApi = { create, prioritized, detail }
+export const scheduleApi = { list, create, update, remove, summary }
 ```
 
 Nadie fuera de `api.js` importa axios. El interceptor agrega el token desde
