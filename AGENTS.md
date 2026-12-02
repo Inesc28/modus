@@ -131,4 +131,5 @@ luego `git rebase main` en cada rama activa antes de seguir.
 ## 8. Contrato
 
 `docs/api-contract.md` es la fuente de verdad de endpoints, JSON, errores y
-servicios del frontend.
+servicios del frontend. `docs/sessions.md` describe el alcance de cada sesión
+paralela.
