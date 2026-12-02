@@ -1,5 +1,3 @@
-from datetime import UTC, datetime
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
@@ -40,11 +38,9 @@ def register(payload: UserRegister, session: Session = Depends(get_session)):
             detail=DUPLICATE_EMAIL,
         )
 
-    # SQLModel 0.0.50 exige datetimes con zona horaria al escribir.
     user = User(
         email=payload.email,
         password_hash=hash_password(payload.password),
-        created_at=datetime.now(UTC),
     )
     session.add(user)
     try:

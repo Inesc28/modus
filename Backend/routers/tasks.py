@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import case
@@ -57,9 +57,6 @@ def create_task(
         difficulty=payload.difficulty,
         subject_id=subject.id,
         user_id=current_user.id,
-        # SQLModel 0.0.50 rechaza datetimes sin zona; la base (models.py)
-        # todavía usa datetime.now() y queda pendiente de un cambio de contrato.
-        created_at=datetime.now(timezone.utc),
     )
     session.add(task)
     session.commit()

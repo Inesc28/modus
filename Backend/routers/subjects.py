@@ -1,5 +1,4 @@
 import unicodedata
-from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -52,13 +51,10 @@ def create_subject(
     if _name_taken(session, current_user.id, payload.name):
         raise HTTPException(status.HTTP_409_CONFLICT, DUPLICATE_MESSAGE)
 
-    # models.Subject usa un default naive que sqlmodel 0.0.50 rechaza;
-    # se fija aquí la marca de tiempo con zona horaria.
     subject = Subject(
         name=payload.name,
         type=payload.type,
         user_id=current_user.id,
-        created_at=datetime.now(timezone.utc),
     )
     session.add(subject)
 

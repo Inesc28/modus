@@ -5,7 +5,7 @@ estado (usuario demo, 3 asignaturas y 6 tareas). Se usa ``python seed.py`` desde
 la carpeta ``Backend``.
 """
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 
 from sqlmodel import Session, select
 
@@ -73,11 +73,9 @@ def _get_or_create_user(session: Session) -> tuple[User, bool]:
             session.refresh(user)
         return user, False
 
-    # SQLModel 0.0.50 exige datetimes con zona horaria al escribir.
     user = User(
         email=DEMO_EMAIL,
         password_hash=hash_password(DEMO_PASSWORD),
-        created_at=datetime.now(UTC),
     )
     session.add(user)
     session.commit()
@@ -102,7 +100,6 @@ def seed_session(session: Session) -> dict:
                 name=data["name"],
                 type=data["type"],
                 user_id=user.id,
-                created_at=datetime.now(UTC),
             )
             session.add(subject)
             session.commit()
@@ -126,7 +123,6 @@ def seed_session(session: Session) -> dict:
                 difficulty=data["difficulty"],
                 subject_id=subject.id,
                 user_id=user.id,
-                created_at=datetime.now(UTC),
             )
         )
         session.commit()
