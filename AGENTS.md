@@ -49,7 +49,7 @@ python -m pytest
 # Frontend
 cd Frontend/modus-app
 npm install
-npm run dev -- --port 5173
+npm run dev
 npm run lint
 npm run build
 ```
@@ -64,9 +64,11 @@ npm run build
 
 Cada worktree necesita su propio `npm install` y su propia `mvp.db`.
 
-## 4. Propiedad de archivos
+## 4. Propiedad de archivos (solo si se trabaja en paralelo)
 
-Una sesión edita únicamente lo listado en su fila. Los demás archivos son ajenos.
+La base ya está integrada en `main`. Si se vuelve a dividir el trabajo en varias
+sesiones, cada una edita únicamente lo listado en su fila. Los demás archivos
+son ajenos.
 
 | Rama | Archivos propios |
 | --- | --- |
@@ -75,9 +77,10 @@ Una sesión edita únicamente lo listado en su fila. Los demás archivos son aje
 | `feat/asignaturas` | `Backend/routers/subjects.py`, `src/pages/Subjects.jsx`, `src/pages/Profile.jsx`, `src/components/subjects/**` |
 | `feat/pruebas` | `Backend/tests/**`, `Backend/seed.py`, `README.md` |
 
-## 5. Archivos congelados
+## 5. Archivos base
 
-Definidos en la Fase 0. No se editan sin un cambio de contrato:
+La Fase 0 ya está integrada. Estos archivos se editan con commits atómicos; si
+se trabaja en paralelo, coordinar para no chocar:
 
 ```text
 .gitignore
@@ -133,3 +136,6 @@ luego `git rebase main` en cada rama activa antes de seguir.
 `docs/api-contract.md` es la fuente de verdad de endpoints, JSON, errores y
 servicios del frontend. `docs/sessions.md` describe el alcance de cada sesión
 paralela.
+
+El estado actual del MVP está integrado en `main`: autenticación, tablero,
+tareas, asignaturas, horario con horas libres, detalle con método y perfil.

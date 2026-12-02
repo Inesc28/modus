@@ -195,8 +195,25 @@ daysUntil("2026-12-05")          // -> número (negativo si atrasada)
 `src/utils/validation.js`
 
 ```js
-isValidEmail(value)     // exige @ y dominio
-getErrorMessage(error)  // detail string | primer 422 | mensaje de red
+isValidEmail(value)        // exige @ y dominio
+getErrorMessage(error)     // detail string | primer 422 | mensaje de red
+passwordStrength(value)    // { level, label, tone } para el registro
+```
+
+`src/utils/schedule.js`
+
+```js
+WEEK_DAYS, BLOCK_TYPES, getBlockType, getWeekDay
+timeToMinutes("08:30")     // -> 510
+formatDuration(block)      // -> "2 h" | "1 h 30 min"
+```
+
+`src/utils/studyMethods.js`
+
+```js
+getMethodForSubject("theoretical") // Active Recall
+getMethodForSubject("practical")   // Pomodoro
+getMethodForSubject("numerical")   // Síntesis Feynman
 ```
 
 ## Rutas y layout
@@ -206,10 +223,16 @@ getErrorMessage(error)  // detail string | primer 422 | mensaje de red
 | `/login` | V-02 | no |
 | `/register` | V-01 | no |
 | `/board` | V-03 / HU-06 | sí |
-| `/tasks/new` | V-04 / HU-05 | sí |
-| `/subjects` | V-05 mínima (solo lectura) | sí |
-| `/profile` | correo + cerrar sesión | sí |
+| `/board?nueva=1` | V-04 / HU-05 (modal y bottom sheet) | sí |
+| `/schedule` | V-06 / HU-03 (horario) | sí |
+| `/subjects` | V-05 / HU-04 | sí |
+| `/tasks/:id` | V-07 / HU-08 (detalle + método) | sí |
+| `/method` | V-07 (método de la tarea prioritaria) | sí |
+| `/profile` | cuenta y cierre de sesión | sí |
 | `/` | redirige según sesión | — |
+
+`/tasks/new` se conserva como redirección a `/board?nueva=1` para no romper
+enlaces anteriores.
 
 `AppLayout` renderiza Sidebar, Header, MobileNav y `<Outlet />`.
 La búsqueda del Header se comparte con las páginas vía
@@ -222,10 +245,12 @@ Button({ variant, size, loading, disabled, fullWidth })
 Input({ label, error, hint, icon })
 Select({ label, error, hint, options, placeholder })
 Badge({ tone })
-Card, Modal({ open, onClose, title, footer }), EmptyState, Spinner
+Alert({ tone, title, action })
+Card, Modal({ open, onClose, title, footer }), EmptyState, PageHeader, Spinner
 ```
 
 `Modal` se comporta como bottom sheet en móvil y centrado en escritorio.
+Se renderiza en un portal para poder anidar el alta rápida de asignaturas.
 
 ### Selector de asignaturas
 

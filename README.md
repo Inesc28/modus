@@ -24,11 +24,11 @@ modus/
 ├── Frontend/
 │   └── modus-app/
 │       └── src/
-│           ├── pages/       # Pantallas completas
-│           ├── components/  # Piezas reutilizables (ui/, auth/, tasks/…)
-│           ├── context/     # Sesión y rutas protegidas
+│           ├── pages/       # auth, tablero, horario, asignaturas, detalle y perfil
+│           ├── components/  # ui/, layout/, auth/, tasks/, subjects/, schedule/
+│           ├── context/     # sesión y rutas protegidas
 │           ├── services/    # api.js: única salida HTTP
-│           └── utils/       # Fechas y validación
+│           └── utils/       # fechas, validación, horario y métodos de estudio
 └── docs/
     ├── api-contract.md      # Contrato de endpoints (fuente de verdad)
     └── sessions.md          # Alcance de cada sesión paralela
@@ -77,46 +77,45 @@ python -m pytest
 Las pruebas usan SQLite en memoria y sustituyen `get_session`, así que no tocan
 `mvp.db`. Validan el contrato descrito en `docs/api-contract.md`: correo
 inválido, contraseña corta, correo duplicado, credenciales inválidas, campos
-obligatorios, orden por fecha y desempate por dificultad, y aislamiento entre
-usuarios.
-
-Mientras un router siga en Fase 0 (responde `501`), sus pruebas se omiten con un
-motivo explícito; al integrar la rama correspondiente se ejecutan solas.
+obligatorios, orden por fecha y desempate por dificultad, aislamiento entre
+usuarios, detalle de tarea y cálculo de horas libres.
 
 ## Frontend
 
 ```powershell
 cd Frontend/modus-app
 npm install
-npm run dev -- --port 5173
+npm run dev
 ```
 
 - App: `http://localhost:5173`
 - Verificación: `npm run lint` y `npm run build`
 
-## Puertos por sesión
-
-| Sesión | Rama | Backend | Frontend |
-| --- | --- | --- | --- |
-| base | `main` | 8000 | 5173 |
-| S1 · Autenticación | `feat/auth` | 8001 | 5174 |
-| S2 · Tareas y tablero | `feat/tareas` | 8002 | 5175 |
-| S3 · Asignaturas | `feat/asignaturas` | 8003 | 5176 |
-| S4 · Pruebas y docs | `feat/pruebas` | 8004 | — |
-
 ## Flujo de uso
 
 1. **Registro o acceso** (`/register`, `/login`): correo con `@` y dominio, y
    contraseña de mínimo 8 caracteres. Tras el registro hay auto-login y se
-   redirige a `/board`.
-2. **Asignaturas** (`/subjects`): lista de solo lectura y creación rápida desde
-   el selector de tareas.
-3. **Nueva tarea** (`/tasks/new`): título, asignatura, fecha `DD/MM/AAAA` y
-   dificultad baja, media o alta.
-4. **Tablero** (`/board`): tareas ordenadas por fecha límite ascendente y, en
-   caso de empate, por dificultad (`high` > `medium` > `low`). Cada tarea
-   muestra cuántos días quedan y si está atrasada.
-5. **Perfil** (`/profile`): correo del usuario y cierre de sesión.
+   redirige a `/board` con una confirmación.
+2. **Tablero** (`/board`): tareas ordenadas por fecha límite ascendente y, en
+   caso de empate, por dificultad (`high` > `medium` > `low`). Se puede filtrar
+   por dificultad y asignatura, y buscar desde el encabezado.
+3. **Registrar tarea**: modal en escritorio y bottom sheet en móvil, con título,
+   asignatura, fecha `DD/MM/AAAA` y dificultad baja, media o alta.
+4. **Asignaturas** (`/subjects`): lista de materias y alta desde el botón
+   “Nueva asignatura”.
+5. **Horario** (`/schedule`): bloques de clase, trabajo u otros por día, con
+   validación de solapamientos. Las horas libres se calculan sobre la ventana
+   `07:00–22:00` de lunes a domingo y alimentan el tablero.
+6. **Detalle y método** (`/tasks/:id`, `/method`): datos de la tarea y técnica
+   recomendada según el tipo de materia (Active Recall, Pomodoro o Feynman).
+7. **Perfil** (`/profile`): correo del usuario y cierre de sesión.
+
+## Estado del proyecto
+
+El MVP está integrado en `main`: registro, acceso, tablero de prioridades,
+registro de tareas, asignaturas, horario con horas libres, detalle con método
+sugerido y perfil. La API cubre los flujos de las siete vistas del brief y las
+pruebas de backend se ejecutan con `pytest`.
 
 ## API
 
@@ -129,13 +128,3 @@ servicios del frontend. Los errores siempre tienen la forma:
 
 Códigos: `401` sesión inválida, `404` recurso inexistente o de otro usuario,
 `409` conflicto (correo o asignatura duplicada) y `422` validación.
-
-## Estado del proyecto
-
-La base (Fase 0) está integrada en `main`. El MVP se construye en cuatro ramas
-paralelas —`feat/auth`, `feat/tareas`, `feat/asignaturas` y `feat/pruebas`— y se
-integra en el orden **S3 → S1 → S2 → S4** sobre la rama `integracion`. El
-alcance detallado de cada una está en `docs/sessions.md`.
-
-Mientras una rama no esté integrada, sus endpoints responden
-`501 { "detail": "Endpoint pendiente" }`.
