@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Optional
 
@@ -19,7 +19,7 @@ class SubjectType(str, Enum):
 
 
 def current_time() -> datetime:
-    return datetime.now()
+    return datetime.now(timezone.utc)
 
 
 class User(SQLModel, table=True):

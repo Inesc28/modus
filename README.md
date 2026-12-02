@@ -1,110 +1,141 @@
-# 📚 Modus — Gestor Académico (MVP)
+# Modus — Gestor Académico (MVP)
 
-Este repositorio contiene la estructura base y el entorno configurado para el desarrollo del MVP de **Modus**. El proyecto sigue una arquitectura desacoplada con un backend en **FastAPI + SQLite** y un frontend en **React + Tailwind CSS**.
+Modus es un gestor académico para estudiantes: permite registrar asignaturas y
+tareas, y verlas ordenadas por urgencia y dificultad. Este repositorio es el MVP
+académico de Desarrollo Web, desarrollado en pareja.
 
----
+- **Backend:** FastAPI, SQLModel + SQLite, JWT (`PyJWT`), `bcrypt`.
+- **Frontend:** React 19, Vite, Tailwind CSS v4, `axios`.
+- **Pruebas:** `pytest` + `TestClient` sobre SQLite en memoria.
 
-## 🗂️ Estructura del Proyecto
+## Estructura
 
 ```text
-mi-mvp/
-├── .gitignore                 # Archivos ignorados en Git (venv, node_modules, *.db)
-├── backend/                   # API REST y Base de Datos
-│   ├── database.py            # Configuración de SQLite y sesiones de SQLModel
-│   ├── models.py              # Definición de tablas y esquemas de validación
-│   ├── main.py                # Punto de entrada de FastAPI, rutas y CORS
-│   └── requirements.txt       # Dependencias de Python
-└── frontend/                  # Interfaz de usuario
-    ├── src/
-    │   ├── components/        # Piezas reutilizables de UI (Sidebar, Header, etc.)
-    │   ├── pages/             # Pantallas principales que se renderizan en el centro
-    │   ├── services/          # Configuración de Axios y llamadas a la API
-    │   ├── App.jsx            # Componente raíz
-    │   └── index.css          # Importación de Tailwind v4 y paleta de colores
-    ├── package.json
-    └── vite.config.js
+modus/
+├── Backend/
+│   ├── main.py              # App, CORS, manejo de validación y routers
+│   ├── database.py          # Engine de SQLite y get_session
+│   ├── models.py            # Tablas: User, Subject, Task
+│   ├── schemas.py           # Validación de entrada/salida
+│   ├── security.py          # bcrypt, JWT y get_current_user
+│   ├── seed.py              # Datos demo idempotentes
+│   ├── routers/             # auth.py, subjects.py, tasks.py
+│   └── tests/               # Pruebas del contrato de la API
+├── Frontend/
+│   └── modus-app/
+│       └── src/
+│           ├── pages/       # Pantallas completas
+│           ├── components/  # Piezas reutilizables (ui/, auth/, tasks/…)
+│           ├── context/     # Sesión y rutas protegidas
+│           ├── services/    # api.js: única salida HTTP
+│           └── utils/       # Fechas y validación
+└── docs/
+    ├── api-contract.md      # Contrato de endpoints (fuente de verdad)
+    └── sessions.md          # Alcance de cada sesión paralela
 ```
 
----
+Cada worktree necesita su propio entorno virtual, su propio `npm install` y su
+propia base `mvp.db`.
 
-## 🚀 Guía de Instalación y Arranque Local
+## Requisitos
 
-Para levantar el proyecto completo necesitas abrir **dos terminales** (una para el backend y otra para el frontend).
+- Python 3.12 o superior (probado con 3.14).
+- Node.js 20 o superior.
 
-### 1. Levantar el Backend (FastAPI + SQLite)
+## Backend
 
-1. Entra a la carpeta del backend:
-   ```bash
-   cd backend
-   ```
-2. Crea y activa el entorno virtual:
-   ```bash
-   python -m venv venv
+```powershell
+cd Backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r requirements-dev.txt
+uvicorn main:app --reload --port 8000
+```
 
-   # En Windows (PowerShell):
-   .\venv\Scripts\Activate.ps1
+- API: `http://127.0.0.1:8000/api`
+- Swagger: `http://127.0.0.1:8000/docs`
+- La base `mvp.db` se crea sola en el primer arranque (está en `.gitignore`).
 
-   # En Linux / macOS:
-   source venv/bin/activate
-   ```
-3. Instala las dependencias:
-   ```bash
-   pip install -r requirements.txt -r requirements-dev.txt
-   ```
-4. Inicia el servidor de desarrollo:
-   ```bash
-   uvicorn main:app --reload --port 8000
-   ```
-   * **API disponible en:** `http://127.0.0.1:8000`
-   * **Documentación interactiva (Swagger):** `http://127.0.0.1:8000/docs`
-   * *Nota:* Al arrancar por primera vez, se creará automáticamente el archivo `mvp.db` (SQLite). Este archivo está en el `.gitignore` para evitar conflictos entre entornos locales.
+### Datos demo
 
----
+```powershell
+cd Backend
+python seed.py
+```
 
-### 2. Levantar el Frontend (React + Vite + Tailwind CSS)
+El seed es idempotente: se puede ejecutar varias veces y siempre deja el mismo
+estado. Crea el usuario `demo@modus.edu` / `demo1234`, 3 asignaturas y 6 tareas
+con fechas y dificultades variadas (incluye una tarea vencida).
 
-1. En una segunda terminal, entra a la carpeta del frontend:
-   ```bash
-   cd frontend
-   ```
-2. Instala los paquetes de Node:
-   ```bash
-   npm install
-   ```
-3. Inicia el servidor de desarrollo:
-   ```bash
-   npm run dev
-   ```
-   * **Aplicación web disponible en:** `http://localhost:5173`
+### Pruebas
 
----
+```powershell
+cd Backend
+python -m pytest
+```
 
-## 🎨 Guía de Arquitectura del Frontend
+Las pruebas usan SQLite en memoria y sustituyen `get_session`, así que no tocan
+`mvp.db`. Validan el contrato descrito en `docs/api-contract.md`: correo
+inválido, contraseña corta, correo duplicado, credenciales inválidas, campos
+obligatorios, orden por fecha y desempate por dificultad, y aislamiento entre
+usuarios.
 
-### Regla de organización de carpetas (`pages/` vs `components/`)
-No utilizamos carpeta `views/`. Todo se divide bajo dos conceptos claros:
+Mientras un router siga en Fase 0 (responde `501`), sus pruebas se omiten con un
+motivo explícito; al integrar la rama correspondiente se ejecutan solas.
 
-* **`src/pages/` (Vistas principales):** Aquí va cada pantalla completa que corresponde a una opción del menú lateral o a una ruta independiente (ej. `Asignaturas.jsx`, `Prioridades.jsx`, `Horario.jsx`, `Login.jsx`). Son las vistas que se renderizan dentro del área central (`<main>`) de la aplicación.
-* **`src/components/` (Componentes reutilizables):** Aquí van piezas más pequeñas o secciones que se repiten o ayudan a modularizar una página para no tener archivos gigantes (ej. `Sidebar.jsx`, `Header.jsx`, `ModalRegistrarAsignatura.jsx`, `TablaAsignaturas.jsx`).
-* **`src/services/api.js`:** Centraliza la instancia de `axios` apuntando a `http://127.0.0.1:8000/api`. Todas las peticiones HTTP al backend deben declararse aquí.
+## Frontend
 
-### Paleta de Colores Institucional (Tailwind v4)
-En `src/index.css` ya están registradas las variables de color del sistema para usarlas directamente como clases de utilidad (ej. `bg-modus-prusia`, `text-modus-francia`, `border-modus-aciano`):
+```powershell
+cd Frontend/modus-app
+npm install
+npm run dev -- --port 5173
+```
 
-| Token Tailwind | Código Hex | Uso Principal |
-| :--- | :--- | :--- |
-| `modus-prusia` | `#0B2C48` | Fondo del Sidebar y textos/badges oscuros |
-| `modus-oceano` | `#215185` | Acentos secundarios y degradados |
-| `modus-francia` | `#4473B9` | Botón activo en menú, acciones principales |
-| `modus-aciano` | `#85A8EC` | Bordes suaves, subtítulos sobre fondo oscuro |
-| `modus-pervinca` | `#C3D4FF` | Etiquetas/badges suaves, logo y resaltados |
+- App: `http://localhost:5173`
+- Verificación: `npm run lint` y `npm run build`
 
----
+## Puertos por sesión
 
-## 🛠️ Estado Actual del Desarrollo
+| Sesión | Rama | Backend | Frontend |
+| --- | --- | --- | --- |
+| base | `main` | 8000 | 5173 |
+| S1 · Autenticación | `feat/auth` | 8001 | 5174 |
+| S2 · Tareas y tablero | `feat/tareas` | 8002 | 5175 |
+| S3 · Asignaturas | `feat/asignaturas` | 8003 | 5176 |
+| S4 · Pruebas y docs | `feat/pruebas` | 8004 | — |
 
-* [x] Estructura monorepo (`backend/` + `frontend/`).
-* [x] Backend configurado con FastAPI, CORS habilitado para Vite y conexión lista con SQLite vía `SQLModel`.
-* [x] Frontend configurado con Vite, React, Tailwind CSS v4 y `lucide-react`.
-* [x] Layout base construido (`Sidebar.jsx` + `Header.jsx` + contenedor `<main>` despejado).
-* [ ] **Siguiente paso:** Crear las páginas individuales en `src/pages/` (empezando por *Mis Asignaturas*) y definir los modelos reales de negocio en `backend/models.py`.
+## Flujo de uso
+
+1. **Registro o acceso** (`/register`, `/login`): correo con `@` y dominio, y
+   contraseña de mínimo 8 caracteres. Tras el registro hay auto-login y se
+   redirige a `/board`.
+2. **Asignaturas** (`/subjects`): lista de solo lectura y creación rápida desde
+   el selector de tareas.
+3. **Nueva tarea** (`/tasks/new`): título, asignatura, fecha `DD/MM/AAAA` y
+   dificultad baja, media o alta.
+4. **Tablero** (`/board`): tareas ordenadas por fecha límite ascendente y, en
+   caso de empate, por dificultad (`high` > `medium` > `low`). Cada tarea
+   muestra cuántos días quedan y si está atrasada.
+5. **Perfil** (`/profile`): correo del usuario y cierre de sesión.
+
+## API
+
+`docs/api-contract.md` es la fuente de verdad de endpoints, JSON, errores y
+servicios del frontend. Los errores siempre tienen la forma:
+
+```json
+{ "detail": "Mensaje en español." }
+```
+
+Códigos: `401` sesión inválida, `404` recurso inexistente o de otro usuario,
+`409` conflicto (correo o asignatura duplicada) y `422` validación.
+
+## Estado del proyecto
+
+La base (Fase 0) está integrada en `main`. El MVP se construye en cuatro ramas
+paralelas —`feat/auth`, `feat/tareas`, `feat/asignaturas` y `feat/pruebas`— y se
+integra en el orden **S3 → S1 → S2 → S4** sobre la rama `integracion`. El
+alcance detallado de cada una está en `docs/sessions.md`.
+
+Mientras una rama no esté integrada, sus endpoints responden
+`501 { "detail": "Endpoint pendiente" }`.
