@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 
 from sqlmodel import select
 
-from models import Difficulty, Subject, SubjectType, Task, User
+from models import BlockType, Difficulty, ScheduleBlock, Subject, SubjectType, Task, User
 from security import hash_password, verify_password
 from seed import DEMO_EMAIL, DEMO_PASSWORD, seed_session
 
@@ -20,6 +20,7 @@ def test_seed_crea_datos_demo(db_session):
         "user_created": True,
         "subjects_created": 3,
         "tasks_created": 6,
+        "blocks_created": 4,
     }
 
     user = db_session.exec(select(User).where(User.email == DEMO_EMAIL)).one()
@@ -42,6 +43,12 @@ def test_seed_crea_datos_demo(db_session):
     }
     assert all(task.subject_id in {subject.id for subject in subjects} for task in tasks)
 
+    blocks = db_session.exec(
+        select(ScheduleBlock).where(ScheduleBlock.user_id == user.id)
+    ).all()
+    assert len(blocks) == 4
+    assert {block.type for block in blocks} == {BlockType.lesson, BlockType.work}
+
     hoy = date.today()
     assert any(task.due_date < hoy for task in tasks)
     assert any(task.due_date == hoy for task in tasks)
@@ -57,10 +64,12 @@ def test_seed_es_idempotente(db_session):
         "user_created": False,
         "subjects_created": 0,
         "tasks_created": 0,
+        "blocks_created": 0,
     }
     assert _contar(db_session, User) == 1
     assert _contar(db_session, Subject) == 3
     assert _contar(db_session, Task) == 6
+    assert _contar(db_session, ScheduleBlock) == 4
 
 
 def test_seed_restaura_la_contrasena_demo(db_session):

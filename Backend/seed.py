@@ -5,12 +5,12 @@ estado (usuario demo, 3 asignaturas y 6 tareas). Se usa ``python seed.py`` desde
 la carpeta ``Backend``.
 """
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 
 from sqlmodel import Session, select
 
 from database import create_db_and_tables, engine
-from models import Difficulty, Subject, SubjectType, Task, User
+from models import BlockType, Difficulty, ScheduleBlock, Subject, SubjectType, Task, User
 from security import hash_password, verify_password
 
 DEMO_EMAIL = "demo@modus.edu"
@@ -58,6 +58,41 @@ DEMO_TASKS = (
         "subject": "Historia de la Cultura",
         "days": 10,
         "difficulty": Difficulty.medium,
+    },
+)
+
+DEMO_SCHEDULE = (
+    {
+        "title": "Cálculo I",
+        "day": 0,
+        "start_time": time(8, 0),
+        "end_time": time(10, 0),
+        "type": BlockType.lesson,
+        "location": "Aula B-204",
+    },
+    {
+        "title": "Programación Web",
+        "day": 1,
+        "start_time": time(14, 0),
+        "end_time": time(17, 0),
+        "type": BlockType.lesson,
+        "location": "Laboratorio 3",
+    },
+    {
+        "title": "Pasantía Dev Web",
+        "day": 2,
+        "start_time": time(9, 0),
+        "end_time": time(13, 0),
+        "type": BlockType.work,
+        "location": "Remoto",
+    },
+    {
+        "title": "Historia de la Cultura",
+        "day": 3,
+        "start_time": time(10, 0),
+        "end_time": time(12, 0),
+        "type": BlockType.lesson,
+        "location": "Aula A-101",
     },
 )
 
@@ -128,10 +163,38 @@ def seed_session(session: Session) -> dict:
         session.commit()
         tasks_created += 1
 
+    blocks_created = 0
+    for data in DEMO_SCHEDULE:
+        existing = session.exec(
+            select(ScheduleBlock).where(
+                ScheduleBlock.user_id == user.id,
+                ScheduleBlock.title == data["title"],
+                ScheduleBlock.day == data["day"],
+                ScheduleBlock.start_time == data["start_time"],
+            )
+        ).first()
+        if existing is not None:
+            continue
+
+        session.add(
+            ScheduleBlock(
+                user_id=user.id,
+                title=data["title"],
+                day=data["day"],
+                start_time=data["start_time"],
+                end_time=data["end_time"],
+                type=data["type"],
+                location=data["location"],
+            )
+        )
+        session.commit()
+        blocks_created += 1
+
     return {
         "user_created": user_created,
         "subjects_created": subjects_created,
         "tasks_created": tasks_created,
+        "blocks_created": blocks_created,
     }
 
 
@@ -142,6 +205,7 @@ def main() -> None:
     print(f"Usuario demo: {DEMO_EMAIL} / {DEMO_PASSWORD}")
     print(f"Asignaturas creadas: {summary['subjects_created']}")
     print(f"Tareas creadas: {summary['tasks_created']}")
+    print(f"Bloques de horario creados: {summary['blocks_created']}")
 
 
 if __name__ == "__main__":
