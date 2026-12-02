@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-modus-prusia: #0B2C48;
+  --color-modus-oceano: #215185;
+  --color-modus-francia: #4473B9;
+  --color-modus-aciano: #85A8EC;
+  --color-modus-pervinca: #C3D4FF;
+}
