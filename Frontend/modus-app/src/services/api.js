@@ -39,6 +39,15 @@ export const subjectsApi = {
 export const tasksApi = {
   create: (task) => api.post('/tasks', task),
   prioritized: (params) => api.get('/tasks/prioritized', { params }),
+  detail: (taskId) => api.get(`/tasks/${taskId}`),
+};
+
+export const scheduleApi = {
+  list: () => api.get('/schedule'),
+  create: (block) => api.post('/schedule', block),
+  update: (blockId, block) => api.put(`/schedule/${blockId}`, block),
+  remove: (blockId) => api.delete(`/schedule/${blockId}`),
+  summary: () => api.get('/schedule/summary'),
 };
 
 export default api;

@@ -7,6 +7,8 @@ const variants = {
     'bg-modus-pervinca text-modus-prusia hover:bg-modus-aciano active:bg-modus-aciano disabled:bg-slate-200 disabled:text-slate-400',
   ghost:
     'bg-transparent text-modus-oceano hover:bg-modus-pervinca/60 active:bg-modus-pervinca disabled:text-slate-400',
+  light:
+    'bg-modus-pervinca text-modus-prusia hover:bg-modus-aciano active:bg-modus-aciano disabled:bg-white/40 disabled:text-modus-prusia/60',
   danger:
     'bg-modus-error text-white hover:bg-red-800 active:bg-red-900 disabled:bg-red-200 disabled:text-red-50',
 };

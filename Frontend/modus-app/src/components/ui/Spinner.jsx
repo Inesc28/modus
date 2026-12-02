@@ -14,3 +14,15 @@ export function FullPageLoader({ label = 'Cargando…' }) {
     </div>
   );
 }
+
+export function PageLoader({ label = 'Cargando…' }) {
+  return (
+    <div
+      className="flex min-h-[40vh] items-center justify-center gap-3 text-sm text-modus-muted"
+      role="status"
+    >
+      <Spinner />
+      <span>{label}</span>
+    </div>
+  );
+}

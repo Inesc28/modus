@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from '../Header';
 import Sidebar from '../Sidebar';
+import { PageLoader } from '../ui/Spinner';
 import MobileNav from './MobileNav';
 
 export default function AppLayout() {
@@ -16,7 +17,9 @@ export default function AppLayout() {
 
         <main className="flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-10">
           <div className="mx-auto w-full max-w-[1200px]">
-            <Outlet context={{ searchQuery }} />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet context={{ searchQuery }} />
+            </Suspense>
           </div>
         </main>
       </div>

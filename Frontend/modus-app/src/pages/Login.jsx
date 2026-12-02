@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import AuthShell from '../components/auth/AuthShell';
 import PasswordField from '../components/auth/PasswordField';
+import Alert from '../components/ui/Alert';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { useAuth } from '../context/auth';
@@ -9,6 +11,7 @@ import { getErrorMessage, isValidEmail } from '../utils/validation';
 
 export default function Login() {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [values, setValues] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -51,6 +54,7 @@ export default function Login() {
 
     try {
       await login({ email: values.email.trim(), password: values.password });
+      navigate('/board', { replace: true });
     } catch (error) {
       setFormError(getErrorMessage(error));
     } finally {
@@ -59,23 +63,23 @@ export default function Login() {
   };
 
   return (
-    <AuthShell
-      title="Iniciar sesión"
-      subtitle="Entra para ver tus tareas ordenadas por prioridad."
-      footerText="¿Aún no tienes cuenta?"
-      footerLinkLabel="Crear una cuenta"
-      footerLinkTo="/register"
-    >
-      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-        {formError && (
-          <p
-            role="alert"
-            className="rounded-lg border border-modus-error/30 bg-red-50 px-3.5 py-3 text-sm text-modus-error"
-          >
-            {formError}
-          </p>
-        )}
+    <AuthShell mode="login">
+      <div className="mt-6">
+        <h1 className="text-h1 text-modus-prusia">Accede a tu planificador</h1>
+        <p className="mt-1 text-sm text-modus-muted">
+          Retoma tus prioridades, tu horario y tus horas libres desde cualquier dispositivo.
+        </p>
+      </div>
 
+      {formError && (
+        <div className="mt-4">
+          <Alert tone="error" title="Credenciales inválidas">
+            {formError}
+          </Alert>
+        </div>
+      )}
+
+      <form className="mt-6 space-y-5" onSubmit={handleSubmit} noValidate>
         <Input
           label="Correo electrónico"
           name="email"
@@ -100,8 +104,8 @@ export default function Login() {
           disabled={submitting}
         />
 
-        <Button type="submit" fullWidth loading={submitting}>
-          {submitting ? 'Entrando…' : 'Iniciar sesión'}
+        <Button type="submit" size="lg" fullWidth loading={submitting}>
+          {submitting ? 'Verificando tu cuenta…' : 'Iniciar sesión'}
         </Button>
       </form>
     </AuthShell>

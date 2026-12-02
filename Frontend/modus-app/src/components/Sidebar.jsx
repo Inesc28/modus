@@ -4,14 +4,14 @@ import { useAuth } from '../context/auth';
 
 const plannerItems = [
   { to: '/board', label: 'Tablero de Prioridades', icon: Layers },
-  { to: '/horario', label: 'Horario Semanal', icon: Calendar, soon: true },
+  { to: '/schedule', label: 'Horario Semanal', icon: Calendar },
   { to: '/subjects', label: 'Mis Asignaturas', icon: BookOpen },
   { to: '/estudio', label: 'Espacio de Estudio', icon: Timer, soon: true },
   { to: '/progreso', label: 'Mi Progreso', icon: BarChart2, soon: true },
 ];
 
 function itemClassName(isActive) {
-  return `flex w-full min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+  return `focus-on-dark flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
     isActive
       ? 'bg-modus-francia text-white shadow-xs'
       : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -81,23 +81,24 @@ export default function Sidebar() {
             Accesos Cognitivos
           </p>
           <div className="space-y-1">
-            <span
-              aria-disabled="true"
-              className="flex min-h-12 w-full cursor-not-allowed items-center justify-between gap-3 rounded-lg px-3 text-sm font-medium text-slate-500"
+            <NavLink
+              to="/method"
+              className={({ isActive }) =>
+                `focus-on-dark flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-modus-oceano text-white'
+                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                }`
+              }
             >
-              <span className="flex items-center gap-3">
-                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Método Sugerido
-              </span>
-              <span className="rounded-pill bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
-                Pronto
-              </span>
-            </span>
+              <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Método Sugerido</span>
+            </NavLink>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+              className="focus-on-dark flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Cerrar sesión</span>

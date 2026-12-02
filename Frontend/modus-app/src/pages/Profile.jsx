@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { LogOut } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
+import PageHeader from '../components/ui/PageHeader';
 import { useAuth } from '../context/auth';
 
 export default function Profile() {
@@ -17,15 +18,16 @@ export default function Profile() {
 
   return (
     <section className="space-y-5">
-      <header>
-        <h1 className="text-h1 text-modus-prusia">Mi perfil</h1>
-        <p className="text-sm text-modus-muted">Datos de tu cuenta.</p>
-      </header>
+      <PageHeader
+        eyebrow="Cuenta"
+        title="Mi Perfil"
+        description="Los datos con los que accedes a tu planificador."
+      />
 
       <Card className="flex items-center gap-4 px-5 py-5">
         <span
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-modus-prusia text-lg font-semibold text-modus-pervinca"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-modus-prusia text-lg font-semibold text-modus-pervinca"
         >
           {email ? email.charAt(0).toUpperCase() : '?'}
         </span>
@@ -37,7 +39,12 @@ export default function Profile() {
         </div>
       </Card>
 
-      <Button variant="secondary" onClick={handleLogout} fullWidth>
+      <p className="flex items-center gap-2 text-sm text-modus-muted">
+        <ShieldCheck className="h-4 w-4 text-modus-success" aria-hidden="true" />
+        Tu información académica es privada y solo se muestra en tu cuenta.
+      </p>
+
+      <Button variant="secondary" onClick={handleLogout}>
         <LogOut className="h-4 w-4" aria-hidden="true" />
         Cerrar sesión
       </Button>

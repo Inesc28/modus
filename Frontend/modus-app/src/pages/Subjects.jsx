@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { BookOpen, RefreshCw } from 'lucide-react';
+import { BookOpen, Plus, RefreshCw } from 'lucide-react';
+import SubjectCreateModal from '../components/subjects/SubjectCreateModal';
+import { getSubjectType } from '../components/subjects/subjectTypes';
+import Alert from '../components/ui/Alert';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import EmptyState from '../components/ui/EmptyState';
+import PageHeader from '../components/ui/PageHeader';
 import Spinner from '../components/ui/Spinner';
-import { getSubjectType } from '../components/subjects/subjectTypes';
 import { subjectsApi } from '../services/api';
 import { getErrorMessage } from '../utils/validation';
 
@@ -15,6 +18,8 @@ export default function Subjects() {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
 
   const load = useCallback(
     () =>
@@ -44,6 +49,14 @@ export default function Subjects() {
     load();
   };
 
+  const handleCreated = (subject) => {
+    setSubjects((current) =>
+      [...current, subject].sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    );
+    setCreateOpen(false);
+    setNotice('Asignatura creada. Ya puedes usarla al registrar una tarea.');
+  };
+
   const term = searchQuery.trim();
   const filtered = useMemo(() => {
     if (!term) return subjects;
@@ -53,12 +66,29 @@ export default function Subjects() {
 
   return (
     <section className="space-y-5">
-      <header>
-        <h1 className="text-h1 text-modus-prusia">Mis asignaturas</h1>
-        <p className="text-sm text-modus-muted">
-          Tus materias clasificadas como teóricas, prácticas o numéricas.
-        </p>
-      </header>
+      {notice && (
+        <Alert
+          tone="success"
+          title={notice}
+          action={
+            <Button variant="ghost" onClick={() => setNotice('')}>
+              Cerrar
+            </Button>
+          }
+        />
+      )}
+
+      <PageHeader
+        eyebrow="Planificador semestral"
+        title="Mis Asignaturas"
+        description="Tus materias clasificadas como teóricas, prácticas o numéricas."
+        actions={
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Nueva asignatura
+          </Button>
+        }
+      />
 
       {loading ? (
         <Card
@@ -82,7 +112,13 @@ export default function Subjects() {
         <EmptyState
           icon={BookOpen}
           title="Aún no hay asignaturas"
-          description="Aquí verás las materias que registres."
+          description="Registra tu primera materia para poder clasificar tus tareas."
+          action={
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Nueva asignatura
+            </Button>
+          }
         />
       ) : filtered.length === 0 ? (
         <EmptyState
@@ -119,11 +155,11 @@ export default function Subjects() {
               );
             })}
           </ul>
-
-          <p className="text-xs text-modus-muted">
-            La gestión completa de asignaturas estará disponible próximamente.
-          </p>
         </>
+      )}
+
+      {createOpen && (
+        <SubjectCreateModal onClose={() => setCreateOpen(false)} onCreated={handleCreated} />
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export default function Modal({ open, onClose, title, children, footer, labelledBy = 'modal-title' }) {
@@ -20,7 +21,7 @@ export default function Modal({ open, onClose, title, children, footer, labelled
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6"
       role="dialog"
@@ -52,6 +53,7 @@ export default function Modal({ open, onClose, title, children, footer, labelled
 
         {footer && <footer className="border-t border-slate-200 px-5 py-4">{footer}</footer>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
