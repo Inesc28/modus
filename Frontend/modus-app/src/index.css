@@ -1,9 +1,67 @@
 @import "tailwindcss";
 
 @theme {
-  --color-modus-prusia: #0B2C48;
+  /* Paleta institucional */
+  --color-modus-prusia: #0b2c48;
   --color-modus-oceano: #215185;
-  --color-modus-francia: #4473B9;
-  --color-modus-aciano: #85A8EC;
-  --color-modus-pervinca: #C3D4FF;
+  --color-modus-francia: #4473b9;
+  --color-modus-aciano: #85a8ec;
+  --color-modus-pervinca: #c3d4ff;
+
+  /* Superficies y texto */
+  --color-modus-surface: #f8fafc;
+  --color-modus-text: #0f172a;
+  --color-modus-muted: #475569;
+  --color-modus-border: #64748b;
+
+  /* Estados semánticos */
+  --color-modus-error: #b91c1c;
+  --color-modus-success: #15803d;
+  --color-modus-warning: #a16207;
+
+  /* Tipografía */
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--font-weight: 700;
+
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 2.25rem;
+  --text-h1--font-weight: 600;
+
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.75rem;
+  --text-h2--font-weight: 600;
+
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.5rem;
+  --text-h3--font-weight: 600;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+
+  /* Geometría */
+  --radius-card: 0.75rem;
+  --radius-pill: 999px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-modus-surface font-sans text-modus-text antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-modus-prusia);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    @apply bg-modus-pervinca text-modus-prusia;
+  }
 }
