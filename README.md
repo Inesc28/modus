@@ -49,11 +49,11 @@ Para levantar el proyecto completo necesitas abrir **dos terminales** (una para 
    ```
 3. Instala las dependencias:
    ```bash
-   pip install -r requirements.txt
+   pip install -r requirements.txt -r requirements-dev.txt
    ```
 4. Inicia el servidor de desarrollo:
    ```bash
-   fastapi dev main.py
+   uvicorn main:app --reload --port 8000
    ```
    * **API disponible en:** `http://127.0.0.1:8000`
    * **Documentación interactiva (Swagger):** `http://127.0.0.1:8000/docs`

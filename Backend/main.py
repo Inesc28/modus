@@ -1,34 +1,52 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Depends
-from fastapi.middleware.cors import CORSMiddleware
-from sqlmodel import Session, select
 
-from database import create_db_and_tables, get_session
-from models import Item, ItemCreate
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from database import create_db_and_tables
+from routers import auth, subjects, tasks
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_db_and_tables()
     yield
 
-app = FastAPI(title="MVP API", lifespan=lifespan)
+
+app = FastAPI(title="Modus API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):517\d",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.get("/api/items", response_model=list[Item])
-def listar_items(session: Session = Depends(get_session)):
-    return session.exec(select(Item)).all()
 
-@app.post("/api/items", response_model=Item)
-def crear_item(item: ItemCreate, session: Session = Depends(get_session)):
-    db_item = Item.model_validate(item)
-    session.add(db_item)
-    session.commit()
-    session.refresh(db_item)
-    return db_item
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    message = "Revisa los campos marcados."
+    for error in exc.errors():
+        raw_message = str(error.get("msg", ""))
+        if raw_message.startswith("Value error, "):
+            message = raw_message.removeprefix("Value error, ")
+            break
+    else:
+        if any(error.get("type") == "missing" for error in exc.errors()):
+            message = "Completa todos los campos obligatorios."
+
+    return JSONResponse(status_code=422, content={"detail": message})
+
+
+app.include_router(auth.router)
+app.include_router(subjects.router)
+app.include_router(tasks.router)
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
