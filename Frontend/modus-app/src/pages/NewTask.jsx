@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, BookOpen, CalendarDays, Type } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CalendarDays, Type } from 'lucide-react';
+import SubjectSelect from '../components/subjects/SubjectSelect';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
-import { subjectsApi, tasksApi } from '../services/api';
+import { tasksApi } from '../services/api';
 import { maskDateInput, parseMaskedDate } from '../utils/date';
 import { getErrorMessage } from '../utils/validation';
 
@@ -27,35 +28,8 @@ export default function NewTask() {
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [subjects, setSubjects] = useState([]);
-  const [subjectsStatus, setSubjectsStatus] = useState('loading');
-  const [subjectsError, setSubjectsError] = useState('');
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  const loadSubjects = useCallback(async () => {
-    try {
-      const { data } = await subjectsApi.list();
-      setSubjects(data);
-      setSubjectsStatus('ready');
-    } catch (error) {
-      setSubjects([]);
-      setSubjectsStatus('error');
-      setSubjectsError(getErrorMessage(error, 'No pudimos cargar tus asignaturas.'));
-    }
-  }, []);
-
-  const handleRetrySubjects = () => {
-    setSubjectsStatus('loading');
-    setSubjectsError('');
-    loadSubjects();
-  };
-
-  useEffect(() => {
-    // La carga inicial solo actualiza estado cuando llega la respuesta HTTP.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadSubjects();
-  }, [loadSubjects]);
 
   function updateField(name, value) {
     setForm((previous) => ({ ...previous, [name]: value }));
@@ -130,8 +104,6 @@ export default function NewTask() {
     }
   }
 
-  const subjectsUnavailable = subjectsStatus !== 'ready' || subjects.length === 0;
-
   return (
     <section className="space-y-5">
       <Link
@@ -165,61 +137,15 @@ export default function NewTask() {
             error={fieldErrors.title}
           />
 
-          {/* El selector compartido de asignaturas llega con la sesión S3. */}
-          <Select
-            label="Asignatura"
+          <SubjectSelect
             id="subjectId"
             name="subjectId"
+            label="Asignatura"
             value={form.subjectId}
-            onChange={(event) => updateField('subjectId', event.target.value)}
-            options={subjects.map((subject) => ({
-              value: String(subject.id),
-              label: subject.name,
-            }))}
-            placeholder={
-              subjectsStatus === 'loading'
-                ? 'Cargando asignaturas…'
-                : 'Selecciona una asignatura'
-            }
-            disabled={subjectsStatus === 'loading' || subjects.length === 0}
-            required
+            onChange={(subjectId) => updateField('subjectId', subjectId)}
             error={fieldErrors.subjectId}
-            hint={
-              subjectsStatus === 'ready' && subjects.length > 0
-                ? 'Si no encuentras la materia, créala en Mis asignaturas.'
-                : undefined
-            }
+            hint="Si no encuentras la materia, créala aquí mismo."
           />
-
-          {subjectsStatus === 'error' && (
-            <div
-              role="alert"
-              className="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-modus-error sm:flex-row sm:items-center sm:justify-between"
-            >
-              <span className="flex items-start gap-2">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                {subjectsError}
-              </span>
-              <Button variant="secondary" onClick={handleRetrySubjects}>
-                Reintentar
-              </Button>
-            </div>
-          )}
-
-          {subjectsStatus === 'ready' && subjects.length === 0 && (
-            <div className="rounded-lg border border-modus-aciano/60 bg-modus-pervinca/30 p-4">
-              <p className="flex items-start gap-2 text-sm text-modus-text">
-                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-modus-oceano" aria-hidden="true" />
-                Necesitas al menos una asignatura para registrar tareas.
-              </p>
-              <Link
-                to="/subjects"
-                className="mt-1 inline-flex min-h-12 items-center text-sm font-semibold text-modus-oceano hover:underline"
-              >
-                Ir a Mis asignaturas
-              </Link>
-            </div>
-          )}
 
           <Input
             label="Fecha límite"
@@ -258,21 +184,9 @@ export default function NewTask() {
             </div>
           )}
 
-          <Button
-            type="submit"
-            size="lg"
-            fullWidth
-            loading={submitting}
-            disabled={subjectsUnavailable}
-          >
+          <Button type="submit" size="lg" fullWidth loading={submitting}>
             Guardar tarea
           </Button>
-
-          {subjectsUnavailable && subjectsStatus !== 'loading' && (
-            <p className="text-center text-sm text-modus-muted">
-              El formulario se habilita cuando tengas una asignatura disponible.
-            </p>
-          )}
         </form>
       </Card>
     </section>
