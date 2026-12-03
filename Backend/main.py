@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -8,6 +9,16 @@ from fastapi.responses import JSONResponse
 from database import create_db_and_tables
 from routers import auth, schedule, subjects, tasks
 from ai_service import router as ai_router
+
+raw_origins = os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173,http://127.0.0.1:5173",
+)
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in raw_origins.split(",")
+    if origin.strip()
+]
 
 
 @asynccontextmanager
@@ -20,7 +31,7 @@ app = FastAPI(title="Modus API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=allowed_origins,
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1):517\d",
     allow_credentials=True,
     allow_methods=["*"],
