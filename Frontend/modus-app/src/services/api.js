@@ -50,4 +50,8 @@ export const scheduleApi = {
   summary: () => api.get('/schedule/summary'),
 };
 
+export const aiApi = {
+  recommendMethod: (payload) => api.post('/ai/recommend-method', payload),
+};
+
 export default api;

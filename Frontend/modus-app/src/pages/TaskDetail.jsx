@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, CalendarDays } from 'lucide-react';
-import MethodCard from '../components/tasks/MethodCard';
+import { AlertCircle, ArrowLeft, CalendarDays, Sparkles } from 'lucide-react';
 import DifficultyBadge from '../components/tasks/DifficultyBadge';
 import UrgencyBadge from '../components/tasks/UrgencyBadge';
 import { getSubjectType } from '../components/subjects/subjectTypes';
@@ -42,8 +41,6 @@ export default function TaskDetail() {
   }, [taskId]);
 
   useEffect(() => {
-    // La carga inicial solo actualiza estado cuando llega la respuesta HTTP.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadTask();
   }, [loadTask]);
 
@@ -111,7 +108,7 @@ export default function TaskDetail() {
       />
 
       <div className="grid items-start gap-5 xl:grid-cols-12">
-        <Card className="p-5 xl:col-span-5">
+        <Card className="p-5 xl:col-span-6">
           <h2 className="text-h3 text-modus-prusia">Datos de la tarea</h2>
 
           <dl className="mt-4 space-y-4 text-sm">
@@ -158,9 +155,31 @@ export default function TaskDetail() {
           </p>
         </Card>
 
-        <div className="xl:col-span-7">
-          <MethodCard subject={task.subject} />
-        </div>
+        <Card className="p-6 xl:col-span-6 flex flex-col justify-between gap-5">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-pill bg-modus-pervinca px-3 py-1 text-caption font-semibold text-modus-prusia">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Calibración Cognitiva con IA
+            </span>
+            <h2 className="text-h3 text-modus-prusia pt-1">
+              ¿No sabes cómo abordar esta entrega?
+            </h2>
+            <p className="text-sm leading-6 text-modus-muted">
+              Analizamos el nombre de <strong>{task.subject?.name}</strong>, su enfoque{' '}
+              {subjectType.label.toLowerCase()} y el objetivo de esta tarea para
+              diseñarte una estrategia de estudio simple o híbrida paso a paso.
+            </p>
+          </div>
+
+          <Link
+            to={`/method?taskId=${task.id}`}
+            state={{ preselectedTask: task }}
+            className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-modus-oceano px-5 text-sm font-semibold text-white hover:bg-modus-prusia transition"
+          >
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            Ver método sugerido con IA
+          </Link>
+        </Card>
       </div>
     </section>
   );

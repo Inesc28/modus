@@ -1,5 +1,6 @@
 const METHODS = {
   theoretical: {
+    is_hybrid: false,
     name: 'Active Recall',
     tagline: 'Recuperación activa',
     description:
@@ -12,6 +13,7 @@ const METHODS = {
     ],
   },
   practical: {
+    is_hybrid: false,
     name: 'Pomodoro',
     tagline: 'Bloques de trabajo con pausas',
     description:
@@ -24,6 +26,7 @@ const METHODS = {
     ],
   },
   numerical: {
+    is_hybrid: false,
     name: 'Síntesis Feynman',
     tagline: 'Explica el problema en voz alta',
     description:
@@ -40,3 +43,5 @@ const METHODS = {
 export function getMethodForSubject(type) {
   return METHODS[type] ?? METHODS.theoretical;
 }
+
+export const getFallbackMethod = getMethodForSubject;

@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from database import create_db_and_tables
 from routers import auth, schedule, subjects, tasks
+from ai_service import router as ai_router
 
 
 @asynccontextmanager
@@ -46,6 +47,7 @@ app.include_router(auth.router)
 app.include_router(subjects.router)
 app.include_router(tasks.router)
 app.include_router(schedule.router)
+app.include_router(ai_router)
 
 
 @app.get("/api/health")
